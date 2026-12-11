@@ -161,8 +161,8 @@ namespace SelectPdf.Api
     /// </example>
     public class HtmlToPdfClient : ApiClient
     {
-        private const string ProductionEndpoint = "https://selectpdf.com/api2/convert/";
-        private const string DemoEndpoint       = "https://selectpdf.com/api2/convert/demo/";
+        private const string ProductionEndpointPath = "/api2/convert/";
+        private const string DemoEndpointPath       = "/api2/convert/demo/";
 
         /// <summary>
         /// True if the client was constructed for the keyless demo endpoint
@@ -240,17 +240,32 @@ namespace SelectPdf.Api
 
             if (demo)
             {
-                apiEndpoint = DemoEndpoint;
+                setApiEndpointPath(DemoEndpointPath);
                 IsDemoMode = true;
                 // Demo is keyless. Don't include parameters["key"] — server ignores it
                 // anyway, but keeping it absent is cleaner over the wire.
             }
             else
             {
-                apiEndpoint = ProductionEndpoint;
+                setApiEndpointPath(ProductionEndpointPath);
                 IsDemoMode = false;
                 parameters["key"] = apiKey;
             }
+        }
+
+        /// <summary>
+        /// Construct the Html To Pdf Client for a specific API base URL.
+        /// </summary>
+        /// <param name="apiKey">
+        /// API key. Null, empty string, or "demo" selects demo mode.
+        /// </param>
+        /// <param name="baseUrl">
+        /// API base URL (for example https://api.example.com). Null or empty uses the global base URL, the SELECTPDF_API_BASE_URL environment variable or the default (https://selectpdf.com).
+        /// </param>
+        public HtmlToPdfClient(string apiKey, string baseUrl)
+            : this(apiKey)
+        {
+            setApiBaseUrl(baseUrl);
         }
 
         /// <summary>

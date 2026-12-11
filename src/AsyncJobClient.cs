@@ -18,7 +18,7 @@ namespace SelectPdf.Api
         /// <param name="jobId">Job ID.</param>
         public AsyncJobClient(string apiKey, string jobId)
         {
-            apiEndpoint = "https://selectpdf.com/api2/asyncjob/";
+            setApiEndpointPath("/api2/asyncjob/");
             parameters["key"] = apiKey;
             parameters["job_id"] = jobId;
         }

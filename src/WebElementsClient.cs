@@ -17,7 +17,7 @@ namespace SelectPdf.Api
         /// <param name="jobId">Job ID.</param>
         public WebElementsClient(string apiKey, string jobId)
         {
-            apiEndpoint = "https://selectpdf.com/api2/webelements/";
+            setApiEndpointPath("/api2/webelements/");
             parameters["key"] = apiKey;
             parameters["job_id"] = jobId;
         }

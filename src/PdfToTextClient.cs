@@ -228,8 +228,19 @@ namespace SelectPdf.Api
         /// <param name="apiKey">API key.</param>
         public PdfToTextClient(string apiKey)
         {
-            apiEndpoint = "https://selectpdf.com/api2/pdftotext/";
+            setApiEndpointPath("/api2/pdftotext/");
             parameters["key"] = apiKey;
+        }
+
+        /// <summary>
+        /// Construct the Pdf To Text Client for a specific API base URL.
+        /// </summary>
+        /// <param name="apiKey">API key.</param>
+        /// <param name="baseUrl">API base URL (for example https://api.example.com). Null or empty uses the global base URL, the SELECTPDF_API_BASE_URL environment variable or the default (https://selectpdf.com).</param>
+        public PdfToTextClient(string apiKey, string baseUrl)
+            : this(apiKey)
+        {
+            setApiBaseUrl(baseUrl);
         }
 
         /// <summary>

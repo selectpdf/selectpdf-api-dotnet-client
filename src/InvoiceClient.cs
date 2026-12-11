@@ -77,10 +77,12 @@ namespace SelectPdf.Api
     /// </example>
     public class InvoiceClient : HtmlToPdfClient
     {
+        private const string InvoiceEndpointPath = "/api2/invoice/";
+
         /// <summary>
-        /// The production endpoint for hybrid electronic invoices.
+        /// The production endpoint for hybrid electronic invoices on the default base URL.
         /// </summary>
-        public const string InvoiceEndpoint = "https://selectpdf.com/api2/invoice/";
+        public const string InvoiceEndpoint = DEFAULT_API_BASE_URL + InvoiceEndpointPath;
 
         /// <summary>
         /// Construct the Invoice Client.
@@ -101,11 +103,23 @@ namespace SelectPdf.Api
                     "An API key is required to create electronic invoices. The keyless demo endpoint does not support them.");
             }
 
-            apiEndpoint = InvoiceEndpoint;
+            setApiEndpointPath(InvoiceEndpointPath);
 
             // The carrier has to be PDF/A-3; default to the accessible level, which
             // the standards recommend. Overridable with setPdfStandard.
             parameters["pdf_standard"] = PdfStandard.PdfA3A.ToString();
+        }
+
+        /// <summary>
+        /// Construct the Invoice Client for a specific API base URL.
+        /// </summary>
+        /// <param name="apiKey">API key.</param>
+        /// <param name="baseUrl">API base URL (for example https://api.example.com). Null or empty uses the global base URL, the SELECTPDF_API_BASE_URL environment variable or the default (https://selectpdf.com).</param>
+        /// <exception cref="ApiException">Thrown when no API key is supplied.</exception>
+        public InvoiceClient(string apiKey, string baseUrl)
+            : this(apiKey)
+        {
+            setApiBaseUrl(baseUrl);
         }
 
         /// <summary>

@@ -70,8 +70,19 @@ namespace SelectPdf.Api
         /// <param name="apiKey">API Key.</param>
         public UsageClient(string apiKey)
         {
-            apiEndpoint = "https://selectpdf.com/api2/usage/";
+            setApiEndpointPath("/api2/usage/");
             parameters["key"] = apiKey;
+        }
+
+        /// <summary>
+        /// Construct the Usage client for a specific API base URL.
+        /// </summary>
+        /// <param name="apiKey">API Key.</param>
+        /// <param name="baseUrl">API base URL (for example https://api.example.com). Null or empty uses the global base URL, the SELECTPDF_API_BASE_URL environment variable or the default (https://selectpdf.com).</param>
+        public UsageClient(string apiKey, string baseUrl)
+            : this(apiKey)
+        {
+            setApiBaseUrl(baseUrl);
         }
 
         /// <summary>

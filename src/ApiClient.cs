@@ -18,19 +18,45 @@ namespace SelectPdf.Api
     public class ApiClient
     {
         /// <summary>
+        /// Default base URL of the SelectPdf API. Every API endpoint is built from the base URL.
+        /// </summary>
+        public const string DEFAULT_API_BASE_URL = "https://selectpdf.com";
+
+        /// <summary>
+        /// Environment variable that sets the base URL of the SelectPdf API when no base URL is set in code.
+        /// </summary>
+        public const string API_BASE_URL_ENVIRONMENT_VARIABLE = "SELECTPDF_API_BASE_URL";
+
+        private const string ConvertEndpointPath = "/api2/convert/";
+        private const string AsyncEndpointPath = "/api2/asyncjob/";
+        private const string WebElementsEndpointPath = "/api2/webelements/";
+
+        private static string globalApiBaseUrl = null;
+
+        /// <summary>
+        /// API base URL
+        /// </summary>
+        protected string apiBaseUrl;
+
+        private string apiEndpointPath = ConvertEndpointPath;
+        private bool apiEndpointSet = false;
+        private bool apiAsyncEndpointSet = false;
+        private bool apiWebElementsEndpointSet = false;
+
+        /// <summary>
         /// API endpoint
         /// </summary>
-        protected string apiEndpoint = "https://selectpdf.com/api2/convert/";
+        protected string apiEndpoint;
 
         /// <summary>
         /// API async jobs endpoint
         /// </summary>
-        protected string apiAsyncEndpoint = "https://selectpdf.com/api2/asyncjob/";
+        protected string apiAsyncEndpoint;
 
         /// <summary>
         /// API web elements endpoint
         /// </summary>
-        protected string apiWebElementsEndpoint = "https://selectpdf.com/api2/webelements/";
+        protected string apiWebElementsEndpoint;
 
         /// <summary>
         /// Parameters that will be sent to the API.
@@ -133,7 +159,7 @@ namespace SelectPdf.Api
         /// <summary>
         /// Library version
         /// </summary>
-        public static string CLIENT_VERSION = "1.6.0";
+        public static string CLIENT_VERSION = "1.7.0";
 
 #if NET_STANDARD_20
         private static readonly HttpClient staticHttpClient;
@@ -168,6 +194,10 @@ namespace SelectPdf.Api
 
             // Maximum number of pings for async calls
             AsyncCallsMaxPings = 1000;
+
+            // API endpoints, built from the base URL
+            apiBaseUrl = ResolveApiBaseUrl(null);
+            ApplyApiBaseUrl();
         }
 
 #if NET_STANDARD_20
@@ -208,6 +238,94 @@ namespace SelectPdf.Api
         public void setApiEndpoint(string apiEndpoint)
         {
             this.apiEndpoint = apiEndpoint;
+            apiEndpointSet = true;
+        }
+
+        /// <summary>
+        /// Set the base URL of the SelectPdf API for this client (for example https://api.example.com).
+        /// Every endpoint of the client is built from it, except the endpoints set explicitly with
+        /// <see cref="setApiEndpoint"/>, <see cref="setApiAsyncEndpoint"/> or <see cref="setApiWebElementsEndpoint"/>.
+        /// Null or empty goes back to the global base URL (<see cref="setGlobalApiBaseUrl"/>), then to the
+        /// SELECTPDF_API_BASE_URL environment variable, then to <see cref="DEFAULT_API_BASE_URL"/>.
+        /// </summary>
+        /// <param name="baseUrl">API base URL.</param>
+        public void setApiBaseUrl(string baseUrl)
+        {
+            apiBaseUrl = ResolveApiBaseUrl(baseUrl);
+            ApplyApiBaseUrl();
+        }
+
+        /// <summary>
+        /// Get the base URL of the SelectPdf API used by this client.
+        /// </summary>
+        /// <returns>API base URL.</returns>
+        public string getApiBaseUrl()
+        {
+            return apiBaseUrl;
+        }
+
+        /// <summary>
+        /// Set the base URL of the SelectPdf API for all the clients created afterwards (for example https://api.example.com).
+        /// A base URL set on a client (constructor or <see cref="setApiBaseUrl"/>) takes precedence.
+        /// Null or empty removes the global setting.
+        /// </summary>
+        /// <param name="baseUrl">API base URL.</param>
+        public static void setGlobalApiBaseUrl(string baseUrl)
+        {
+            globalApiBaseUrl = NormalizeApiBaseUrl(baseUrl);
+        }
+
+        /// <summary>
+        /// Get the global base URL of the SelectPdf API set with <see cref="setGlobalApiBaseUrl"/>. Null if not set.
+        /// </summary>
+        /// <returns>Global API base URL.</returns>
+        public static string getGlobalApiBaseUrl()
+        {
+            return globalApiBaseUrl;
+        }
+
+        /// <summary>
+        /// Set the path of the main endpoint of the client (relative to the base URL).
+        /// </summary>
+        /// <param name="endpointPath">Endpoint path (for example /api2/pdfmerge/).</param>
+        protected void setApiEndpointPath(string endpointPath)
+        {
+            apiEndpointPath = endpointPath;
+            ApplyApiBaseUrl();
+        }
+
+        private void ApplyApiBaseUrl()
+        {
+            if (!apiEndpointSet) apiEndpoint = apiBaseUrl + apiEndpointPath;
+            if (!apiAsyncEndpointSet) apiAsyncEndpoint = apiBaseUrl + AsyncEndpointPath;
+            if (!apiWebElementsEndpointSet) apiWebElementsEndpoint = apiBaseUrl + WebElementsEndpointPath;
+        }
+
+        // Base URL precedence: set in code (client, then global) > environment variable > default.
+        private static string ResolveApiBaseUrl(string baseUrl)
+        {
+            string url = NormalizeApiBaseUrl(baseUrl);
+            if (url == null) url = globalApiBaseUrl;
+            if (url == null)
+            {
+                try
+                {
+                    url = NormalizeApiBaseUrl(Environment.GetEnvironmentVariable(API_BASE_URL_ENVIRONMENT_VARIABLE));
+                }
+                catch (System.Security.SecurityException)
+                {
+                    url = null;
+                }
+            }
+            if (url == null) url = DEFAULT_API_BASE_URL;
+            return url;
+        }
+
+        private static string NormalizeApiBaseUrl(string baseUrl)
+        {
+            if (baseUrl == null) return null;
+            string url = baseUrl.Trim().TrimEnd('/');
+            return url.Length == 0 ? null : url;
         }
 
         /// <summary>
@@ -245,6 +363,7 @@ namespace SelectPdf.Api
         public void setApiAsyncEndpoint(string apiAsyncEndpoint)
         {
             this.apiAsyncEndpoint = apiAsyncEndpoint;
+            apiAsyncEndpointSet = true;
         }
 
         /// <summary>
@@ -254,6 +373,7 @@ namespace SelectPdf.Api
         public void setApiWebElementsEndpoint(string apiWebElementsEndpoint)
         {
             this.apiWebElementsEndpoint = apiWebElementsEndpoint;
+            apiWebElementsEndpointSet = true;
         }
 
         /// <summary>
